@@ -27,4 +27,14 @@ export default [
       },
     },
   },
+  {
+    files: ["addon/content/preferences.js"],
+    languageOptions: {
+      globals: {
+        document: "readonly",
+        window: "readonly",
+        Zotero: "readonly",
+      },
+    },
+  },
 ];

@@ -2,9 +2,9 @@
 
 A Zotero plugin that downloads PDFs for library items with a DOI via [Anna's Archive SciDB](https://annas-archive.gl/scidb).
 
-Compatible with **Zotero 7–10**.
+Compatible with **Zotero 7–11**.
 
-This project is a Zotero 7+/10 rewrite of the legacy [zotero-scihub](https://github.com/ethanwillis/zotero-scihub) overlay plugin, adapted for Anna's Archive SciDB. Mirrors are discovered automatically and tried in order when one is down.
+This project is a Zotero 7+ rewrite of the legacy [zotero-scihub](https://github.com/ethanwillis/zotero-scihub) overlay plugin, adapted for Anna's Archive SciDB. Mirrors are discovered automatically and tried in order when one is down.
 
 ## Install
 

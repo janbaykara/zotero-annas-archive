@@ -32,6 +32,16 @@ class BotCheckError extends Error {
   }
 }
 
+/**
+ * ZoteroPane of the window a menu command came from. Zotero 11 can have several
+ * main windows, so the most recently active pane may not be the one clicked.
+ */
+function paneForEvent(event: Event): _ZoteroTypes.ZoteroPane | null {
+  const win = (event.target as Element | null)?.ownerDocument?.defaultView as
+    _ZoteroTypes.MainWindow | null | undefined;
+  return win?.ZoteroPane ?? Zotero.getActiveZoteroPane();
+}
+
 export class AnnasArchiveManager {
   private static _instance: AnnasArchiveManager;
   private observerID: string | null = null;
@@ -63,8 +73,11 @@ export class AnnasArchiveManager {
             menuType: "menuitem",
             l10nID: getLocaleID("menuitem-download"),
             icon,
-            onCommand: () => {
-              void this.downloadSelectedItems();
+            onCommand: (event, context) => {
+              void this.downloadSelectedItems(
+                paneForEvent(event),
+                context.items,
+              );
             },
           },
         ],
@@ -79,8 +92,8 @@ export class AnnasArchiveManager {
             menuType: "menuitem",
             l10nID: getLocaleID("menuitem-download-collection"),
             icon,
-            onCommand: () => {
-              void this.downloadSelectedCollections();
+            onCommand: (event) => {
+              void this.downloadSelectedCollections(paneForEvent(event));
             },
           },
         ],
@@ -260,13 +273,15 @@ export class AnnasArchiveManager {
     }
   }
 
-  private async downloadSelectedItems() {
-    const pane = Zotero.getActiveZoteroPane();
-    if (!pane) {
+  private async downloadSelectedItems(
+    pane: _ZoteroTypes.ZoteroPane | null = Zotero.getActiveZoteroPane(),
+    contextItems?: Zotero.Item[],
+  ) {
+    const items = contextItems ?? pane?.getSelectedItems();
+    if (!items) {
       this.showProgressWindow("No Zotero pane available", "fail");
       return;
     }
-    const items = pane.getSelectedItems();
     if (!items.length) {
       this.showProgressWindow("No items selected", "fail");
       return;
@@ -274,8 +289,9 @@ export class AnnasArchiveManager {
     await this.updateItems(items);
   }
 
-  private async downloadSelectedCollections() {
-    const pane = Zotero.getActiveZoteroPane();
+  private async downloadSelectedCollections(
+    pane: _ZoteroTypes.ZoteroPane | null = Zotero.getActiveZoteroPane(),
+  ) {
     if (!pane) {
       this.showProgressWindow("No Zotero pane available", "fail");
       return;
